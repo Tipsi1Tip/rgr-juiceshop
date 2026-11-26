@@ -1,0 +1,55 @@
+digraph DFD {
+  rankdir=LR;
+  fontname="Helvetica"; fontsize=11;
+  node [fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#333333"];
+
+  // External entity
+  E1 [label="E1\nКористувач\n(браузер)", shape=box, style=bold];
+
+  // Processes (circles)
+  node [shape=ellipse, style=filled, fillcolor="#eef3fb"];
+  P0 [label="P0\nnginx\n(loopback)"];
+  P1 [label="P1\nExpress API\nроутер"];
+  P2 [label="P2\nВхід\n/rest/user/login"];
+  P3 [label="P3\nПошук товарів\n/rest/products/search"];
+  P4 [label="P4\nВідстеження\n/rest/track-order"];
+  P5 [label="P5\nВідгуки\n/rest/products/.../reviews"];
+
+  // Data stores
+  node [shape=box, style="filled", fillcolor="#f6f6f6"];
+  D1 [label="D1  SQLite\n(Users, Products)\nSequelize"];
+  D2 [label="D2  MarsDB\n(orders, posts)"];
+
+  // Flows
+  E1 -> P0 [label="F1 HTTPS/HTTP"];
+  P0 -> P1 [label="F2 проксі"];
+  P1 -> P2 [label="F3 email/pass"];
+  P1 -> P3 [label="F4 q"];
+  P1 -> P4 [label="F5 id"];
+  P1 -> P5 [label="F6 id / body"];
+  P2 -> D1 [label="F7 SQL (вразл.)", color="#b00020", fontcolor="#b00020"];
+  P3 -> D1 [label="F8 SQL (вразл.)", color="#b00020", fontcolor="#b00020"];
+  P4 -> D2 [label="F9 $where (вразл.)", color="#b00020", fontcolor="#b00020"];
+  P5 -> D2 [label="F10 селектор (вразл.)", color="#b00020", fontcolor="#b00020"];
+  D1 -> P1 [label="F11 рядки"];
+  D2 -> P1 [label="F12 документи"];
+  P1 -> P0 -> E1 [label="F13 JSON"];
+
+  // Trust boundaries
+  subgraph cluster_tb1 {
+    label="TB1: межа хоста (вхід лише з loopback)";
+    style=dashed; color="#1a73e8"; fontcolor="#1a73e8";
+    P0;
+    subgraph cluster_tb2 {
+      label="TB2: внутрішня мережа контейнерів (без виходу назовні)";
+      style=dashed; color="#188038"; fontcolor="#188038";
+      subgraph cluster_tb3 {
+        label="TB3: процес застосунку — вхід HTTP стає запитом до БД";
+        style=dashed; color="#b00020"; fontcolor="#b00020";
+        P1; P2; P3; P4; P5;
+      }
+      D1; D2;
+    }
+  }
+}
