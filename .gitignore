@@ -1,0 +1,17 @@
+# build / dependency output
+node_modules/
+target/node_modules/
+target/frontend/node_modules/
+target/build/
+target/frontend/dist/
+.angular/
+*.log
+
+# transient worktree for the baseline scan
+.baseline/
+
+# local python venv
+.venv/
+__pycache__/
+.pristine/
+.fixed/
