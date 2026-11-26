@@ -1,0 +1,73 @@
+rules:
+  # ---------------------------------------------------------------------------
+  # SQL injection — raw query string built from request-controlled input.
+  # Matches V1 (routes/login.ts) and V2/V3 (routes/search.ts) before the fix.
+  # The fixed code passes a constant string + bound :replacements, so the
+  # first argument is no longer an interpolated/concatenated expression.
+  # ---------------------------------------------------------------------------
+  - id: v7-sequelize-raw-query-concat
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      SQL statement built from interpolated or concatenated input and passed to
+      sequelize.query(). Use a constant statement with bound replacements
+      (e.g. ':email') so user input cannot alter the query.
+    metadata:
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      owasp: ["A03:2021 - Injection"]
+      profile: variant7-injections
+      confidence: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: $DB.sequelize.query(`...${$X}...`, ...)
+          - pattern: $DB.sequelize.query(`...${$X}...`)
+          - pattern: $DB.sequelize.query($A + $B, ...)
+          - pattern: $DB.sequelize.query($A + $B)
+
+  # ---------------------------------------------------------------------------
+  # NoSQL injection — server-side JavaScript $where built from input.
+  # Matches V4 (routes/trackOrder.ts) and V6 (routes/showProductReviews.ts).
+  # The fixed code uses plain field selectors ({orderId: id} / {product: id})
+  # with no $where operator.
+  # ---------------------------------------------------------------------------
+  - id: v7-nosql-where-injection
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A MongoDB/MarsDB $where clause is built from a string expression. $where
+      evaluates server-side JavaScript; request-controlled input allows query
+      logic injection and denial of service. Use a field selector instead.
+    metadata:
+      cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
+      owasp: ["A03:2021 - Injection"]
+      profile: variant7-injections
+      confidence: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: "{ $where: `...${$X}...` }"
+          - pattern: "{ $where: $A + $B }"
+
+  # ---------------------------------------------------------------------------
+  # NoSQL injection — document update selector taken straight from req.body.
+  # Matches V5 (routes/updateProductReviews.ts) before the fix. The fixed code
+  # validates the id into a typed local and uses {_id: reviewId}, so the
+  # selector no longer references req.body directly.
+  # ---------------------------------------------------------------------------
+  - id: v7-nosql-request-id-selector
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A document-query selector is taken directly from req.body / req.params
+      without a type check. A JSON value such as {"id": {"$ne": -1}} injects a
+      query operator; combined with multi:true it affects every document.
+      Validate that the value is a plain string before using it as a selector.
+    metadata:
+      cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
+      owasp: ["A03:2021 - Injection"]
+      profile: variant7-injections
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: $C.update({ _id: req.body.$F }, ...)
+          - pattern: $C.update({ _id: req.params.$F }, ...)
+          - pattern: $C.remove({ _id: req.body.$F }, ...)

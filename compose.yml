@@ -1,0 +1,40 @@
+# Isolated two-copy stand for the variant-7 audit.
+#   - juice-vuln : vulnerable baseline (official OWASP image, pinned by digest at run time)
+#   - juice-fixed: build of the patched ./target tree
+# Both application containers sit on an internal network with no route off the
+# host; the only entry point is the nginx gateway, published on loopback only.
+networks:
+  js_internal:
+    internal: true          # no egress to the outside world
+  js_edge: {}
+
+services:
+  juice-vuln:
+    image: bkimminich/juice-shop:latest
+    container_name: rgr-juice-vuln
+    environment:
+      - NODE_ENV=unsafe     # keep every (injection) challenge route active
+    networks: [js_internal]
+    restart: unless-stopped
+
+  juice-fixed:
+    build:
+      context: ./target
+    image: rgr-juiceshop:fixed
+    container_name: rgr-juice-fixed
+    environment:
+      - NODE_ENV=unsafe
+    networks: [js_internal]
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: rgr-gateway
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [juice-vuln, juice-fixed]
+    networks: [js_internal, js_edge]
+    ports:
+      - "127.0.0.1:4280:4280"   # fixed build
+      - "127.0.0.1:4281:4281"   # vulnerable baseline
+    restart: unless-stopped

@@ -1,0 +1,35 @@
+--- a/routes/updateProductReviews.ts	2026-11-26 12:13:45.105800704 +0300
++++ b/routes/updateProductReviews.ts	2026-11-26 12:14:28.556664697 +0300
+@@ -9,15 +9,22 @@
+ import { challenges } from '../data/datacache'
+ import * as security from '../lib/insecurity'
+ import * as db from '../data/mongodb'
++import { isPlainString } from '../lib/rgrValidation'
+ 
+-// vuln-code-snippet start noSqlReviewsChallenge forgedReviewChallenge
+ export function updateProductReviews () {
+   return (req: Request, res: Response, next: NextFunction) => {
+-    const user = security.authenticatedUsers.from(req) // vuln-code-snippet vuln-line forgedReviewChallenge
+-    db.reviewsCollection.update( // vuln-code-snippet neutral-line forgedReviewChallenge
+-      { _id: req.body.id }, // vuln-code-snippet vuln-line noSqlReviewsChallenge forgedReviewChallenge
++    const user = security.authenticatedUsers.from(req)
++    // RGR-FIX V5 (CWE-943): the review id and message must be plain strings. A JSON
++    // body such as {"id": {"$ne": -1}} is rejected, so a query operator can no longer
++    // be smuggled into the selector; multi:false limits the update to a single row.
++    if (!isPlainString(req.body.id) || !isPlainString(req.body.message)) {
++      res.status(400).json({ error: 'Invalid review identifier or message' })
++      return
++    }
++    db.reviewsCollection.update(
++      { _id: req.body.id },
+       { $set: { message: req.body.message } },
+-      { multi: true } // vuln-code-snippet vuln-line noSqlReviewsChallenge
++      { multi: false }
+     ).then(
+       (result: { modified: number, original: Array<{ author: any }> }) => {
+         challengeUtils.solveIf(challenges.noSqlReviewsChallenge, () => { return result.modified > 1 }) // vuln-code-snippet hide-line
+@@ -28,4 +35,3 @@
+       })
+   }
+ }
+-// vuln-code-snippet end noSqlReviewsChallenge forgedReviewChallenge

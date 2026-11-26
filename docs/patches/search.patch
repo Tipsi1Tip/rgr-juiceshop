@@ -1,0 +1,15 @@
+--- a/routes/search.ts	2026-11-26 12:13:45.102779732 +0300
++++ b/routes/search.ts	2026-11-26 12:14:08.188663486 +0300
+@@ -20,7 +20,11 @@
+   return (req: Request, res: Response, next: NextFunction) => {
+     let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''
+     criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)
+-    models.sequelize.query(`SELECT * FROM Products WHERE ((name LIKE '%${criteria}%' OR description LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY name`) // vuln-code-snippet vuln-line unionSqlInjectionChallenge dbSchemaChallenge
++    // RGR-FIX V2/V3 (CWE-89): the search term is bound as a single parameter and
++    // the LIKE wildcards are added to the bound value, so UNION SELECT / quote
++    // breakout payloads can no longer alter the query or exfiltrate other tables.
++    models.sequelize.query('SELECT * FROM Products WHERE ((name LIKE :criteria OR description LIKE :criteria) AND deletedAt IS NULL) ORDER BY name',
++      { replacements: { criteria: `%${criteria}%` } })
+       .then(([products]: any) => {
+         const dataString = JSON.stringify(products)
+         if (challengeUtils.notSolved(challenges.unionSqlInjectionChallenge)) { // vuln-code-snippet hide-start
