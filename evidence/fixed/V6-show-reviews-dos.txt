@@ -1,0 +1,11 @@
+# 2026-11-26T09:30:13.786938+00:00  target=http://127.0.0.1:4280
+# $where sleep payload, elapsed=0.034s
+> GET http://127.0.0.1:4280/rest/products/sleep(2000)/reviews
+> User-Agent: python-requests/2.34.2
+> Accept-Encoding: gzip, deflate
+> Accept: */*
+> Connection: keep-alive
+
+< HTTP 400  (0.033s)
+<
+{"error":"Wrong Param"}

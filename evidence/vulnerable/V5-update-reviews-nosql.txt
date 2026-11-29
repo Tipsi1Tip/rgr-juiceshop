@@ -1,0 +1,15 @@
+# 2026-11-26T09:30:11.921067+00:00  target=http://127.0.0.1:4281
+# operator {$ne:-1} as review id
+> PATCH http://127.0.0.1:4281/rest/products/reviews
+> User-Agent: python-requests/2.34.2
+> Accept-Encoding: gzip, deflate
+> Accept: */*
+> Connection: keep-alive
+> Content-Length: 50
+> Content-Type: application/json
+>
+{"id": {"$ne": -1}, "message": "RGR-NOSQL-MARKER"}
+
+< HTTP 200  (0.024s)
+<
+{"modified":29,"original":[{"message":"RGR-NOSQL-MARKER","author":"admin@juice-sh.op","product":1,"likesCount":0,"likedBy":[],"_id":"2YeE4gCuXAt3MXWd9"},{"message":"RGR-NOSQL-MARKER","author":"bjoern@owasp.org","product":35,"likesCount":0,"likedBy":[],"_id":"3zrfCQT6ZZsJgzbBx"},{"message":"RGR-NOSQL-MARKER","author":"uvogin@juice-sh.op","product":2,"likesCount":0,"likedBy":[],"_id":"4yNfrsCNEocB9Wtkd"},{"message":"RGR-NOSQL-MARKER","author":"bender@juice-sh.op","product":38,"likesCount":0,"likedBy":[],"_id":"96uMLChjBCJsPS756"},{"message":"RGR-NOSQL-MARKER","author":"morty@juice-sh.op","product":32,"likesCount":0,"likedBy":[],"_id":"Abzpt4GLR6ZyHgLQe"},{"message":"RGR-NOSQL-MARKER","author":"mc.safesearch@juice-sh.op","product":41,"likesCount":0,"likedBy":[],"_id":"C4xGbAmpse9dxiXL7"},{"message":"RGR-NOSQL-MARKER","author":"jim@juice-sh.op","product":20,"likesCount":0,"likedBy":[],"_id":"JLpadDsjeBF93qC7y"},{"message":"RGR-NOSQL-MARKER","author":"J12934@juice-sh.op","product":46,"likesCount":0,"likedBy":[],"_id":"Jjyy5uChwYn2ZHnPG"},{"message":"RGR-NOSQL-MARKER","author":"bender@juice-sh.op","product":39,"likesCount":0,"likedBy":[],"_id":"KnsaqHNYfDrd4SwMp"},{"message":"RGR-NOSQL-MARKER","author":"admin@juice-sh.op","product":3,"likesCount":0,"likedBy":[],"_id":"QNG7gtaNJ5y5piXJY"},{"message":"RGR-NOSQL-MARKER","author":"bender@juice-sh.op","product":42,"likesCount":0,"likedBy":[],"_id":"SHLdRcYumeQoq7G3X"},{"message":"RGR-NOSQL-MARKER","author":"uvogin@juice-sh.op","product":30,"likesCount":0,"likedBy":[],"_id":"T3472kverhiBaSfC5"},{"message":"RGR-NOSQL-MARKER","author":"bender@juice-sh.op","product":37,"likesCount":0,"likedBy":[],"_id":"WaFGJSsyMKFhCnAuj"},{"message":"RGR-NOSQL-MARKER","author":"jim@juice-sh.op","product":37,"likesCount":0,"likedBy":[],"_id":"XAsF9t6h8rLWE5XfZ"},{"message":"RGR-NOSQL-MARKER","author":"mc.safesearch@juice-sh.op","product":36,"likesCount":0,"likedBy":[],"_id":"YM8mGNcG3tuxPkcz5"},{"message":"RGR-NOSQL-MARKER","author":"mc.safesearch@juice-sh.op","product":17,"likesCount":0,"likedBy":[],"_id":"aNTzXDvskZAkKgEWF"},{"message":"RGR-NOSQL-MARKER","author":"stan@juice-sh.op","product":42,"likesCount":0,"likedBy":[],"_id":"fxmcPRqHrgq5WZpvc"},{"message":"RGR-NOSQL-MARKER","author":"basil@juice-sh.op","product":52,"likesCount":0,"likedBy":[],"_id":"gJ5wcJJzC3ZbkxLLk"},{"message":"RGR-NOSQL-MARKER","author":"bender@juice-sh.op","product":6,"likesCount":0,"likedBy":[],"_id":"hWWx4Z9KDw9jk8fFx"},{"message":"RGR-NOSQL-MARKER","author"

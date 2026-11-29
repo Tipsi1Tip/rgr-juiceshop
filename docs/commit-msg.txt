@@ -1,0 +1,10 @@
+RGR variant 7 (OWASP Juice Shop, injections): audit artefacts, fixes, tests, scans
+
+- 5 runtime-confirmed injections (SQLi login/search, NoSQLi reviews) plus one
+  SAST-found $where injection in track-order; all six fixed at the root cause
+- regression tests: 5 fail on the vulnerable copy / 8 pass on the fixed copy
+- custom Semgrep rules 5->0, standard 15->13; CI quality gate 1->0
+- isolated two-copy docker-compose stand; full report (PDF/DOCX) in docs/
+
+Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JLx6yZNyAhtPD7hCecA4zE

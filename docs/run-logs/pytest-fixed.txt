@@ -1,0 +1,14 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Program Files\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Lenusya\rgr-juiceshop
+collecting ... collected 8 items
+tests/test_variant7.py::test_v1_login_sqli_is_rejected PASSED            [ 12%]
+tests/test_variant7.py::test_v2_search_union_does_not_leak_users PASSED  [ 25%]
+tests/test_variant7.py::test_v3_search_schema_disclosure_is_blocked PASSED [ 37%]
+tests/test_variant7.py::test_v5_update_reviews_operator_injection_is_rejected PASSED [ 50%]
+tests/test_variant7.py::test_v6_show_reviews_nosql_dos_is_blocked PASSED [ 62%]
+tests/test_variant7.py::test_legit_login_still_works PASSED              [ 75%]
+tests/test_variant7.py::test_legit_search_still_works PASSED             [ 87%]
+tests/test_variant7.py::test_legit_show_reviews_still_works PASSED       [100%]
+============================== 8 passed in 0.65s ==============================

@@ -1,0 +1,84 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Program Files\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Lenusya\rgr-juiceshop
+collecting ... collected 8 items
+tests/test_variant7.py::test_v1_login_sqli_is_rejected FAILED            [ 12%]
+tests/test_variant7.py::test_v2_search_union_does_not_leak_users FAILED  [ 25%]
+tests/test_variant7.py::test_v3_search_schema_disclosure_is_blocked FAILED [ 37%]
+tests/test_variant7.py::test_v5_update_reviews_operator_injection_is_rejected FAILED [ 50%]
+tests/test_variant7.py::test_v6_show_reviews_nosql_dos_is_blocked FAILED [ 62%]
+tests/test_variant7.py::test_legit_login_still_works PASSED              [ 75%]
+tests/test_variant7.py::test_legit_search_still_works PASSED             [ 87%]
+tests/test_variant7.py::test_legit_show_reviews_still_works PASSED       [100%]
+================================== FAILURES ===================================
+_______________________ test_v1_login_sqli_is_rejected ________________________
+    def test_v1_login_sqli_is_rejected():
+        r = requests.post(f"{BASE}/rest/user/login",
+                          json={"email": "' OR 1=1--", "password": "RGR-marker"}, timeout=30)
+        record("V1-login-sqli", r, "SQLi auth bypass payload in email field")
+>       assert r.status_code == 401, "SQL injection returned a session token (auth bypass)"
+E       AssertionError: SQL injection returned a session token (auth bypass)
+E       assert 200 == 401
+E        +  where 200 = <Response [200]>.status_code
+tests\test_variant7.py:23: AssertionError
+__________________ test_v2_search_union_does_not_leak_users ___________________
+    def test_v2_search_union_does_not_leak_users():
+        payload = ("qwert')) UNION SELECT id, email, password, '4','5','6','7','8','9','10' "
+                   "FROM Users--")
+        r = requests.get(f"{BASE}/rest/products/search", params={"q": payload}, timeout=30)
+        record("V2-search-union", r, "UNION SELECT over Users table")
+>       assert "@juice-sh.op" not in r.text, "search leaked user e-mail addresses"
+E       AssertionError: search leaked user e-mail addresses
+E       assert '@juice-sh.op' not in '{"status":"...dAt":"10"}]}'
+E         
+E         '@juice-sh.op' is contained here:
+E         ?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ...
+E         
+E         ...Full output truncated, use '-vv' to show
+tests\test_variant7.py:35: AssertionError
+_________________ test_v3_search_schema_disclosure_is_blocked _________________
+    def test_v3_search_schema_disclosure_is_blocked():
+        payload = ("qwert')) UNION SELECT sql, '2','3','4','5','6','7','8','9','10' "
+                   "FROM sqlite_master--")
+        r = requests.get(f"{BASE}/rest/products/search", params={"q": payload}, timeout=30)
+        record("V3-search-schema", r, "UNION SELECT over sqlite_master")
+>       assert "CREATE TABLE" not in r.text, "search disclosed the database schema"
+E       AssertionError: search disclosed the database schema
+E       assert 'CREATE TABLE' not in '{"status":"...dAt":"10"}]}'
+E         
+E         'CREATE TABLE' is contained here:
+E         ?                                                                                                                                                                                            ^^^^^^^^^^^^                                                                                                                                                                                                                                                                                                                                                                    ...
+E         
+E         ...Full output truncated, use '-vv' to show
+tests\test_variant7.py:47: AssertionError
+____________ test_v5_update_reviews_operator_injection_is_rejected ____________
+token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJkYXRhIjp7ImlkIjoxLCJ1c2VybmFtZSI6IiIsImVtYWlsIjoiYWRtaW5AanVpY2Utc2gub3AiLCJw...Z4Ng9vqkK9sJShiRVGplkgFSfXuTWO4BcBokM6EeRC2khnnCFGYRhYbnS1Q4RcV8xzgMzVvoo96c6yI-5VuyyGsuM40FzqPPwW-USjM_Jysg7IqLjL9B0Q'
+    def test_v5_update_reviews_operator_injection_is_rejected(token):
+        r = requests.patch(f"{BASE}/rest/products/reviews",
+                           headers={"Authorization": f"Bearer {token}"},
+                           json={"id": {"$ne": -1}, "message": "RGR-NOSQL-MARKER"}, timeout=30)
+        record("V5-update-reviews-nosql", r, "operator {$ne:-1} as review id")
+>       assert r.status_code == 400, "NoSQL operator accepted as review selector"
+E       AssertionError: NoSQL operator accepted as review selector
+E       assert 200 == 400
+E        +  where 200 = <Response [200]>.status_code
+tests\test_variant7.py:58: AssertionError
+__________________ test_v6_show_reviews_nosql_dos_is_blocked __________________
+    def test_v6_show_reviews_nosql_dos_is_blocked():
+        t0 = time.time()
+        r = requests.get(f"{BASE}/rest/products/sleep(2000)/reviews", timeout=30)
+        elapsed = time.time() - t0
+        record("V6-show-reviews-dos", r, f"$where sleep payload, elapsed={elapsed:.3f}s")
+>       assert r.status_code == 400, "non-numeric product id was accepted into the query"
+E       AssertionError: non-numeric product id was accepted into the query
+E       assert 200 == 400
+E        +  where 200 = <Response [200]>.status_code
+tests\test_variant7.py:71: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_variant7.py::test_v1_login_sqli_is_rejected - AssertionErro...
+FAILED tests/test_variant7.py::test_v2_search_union_does_not_leak_users - Ass...
+FAILED tests/test_variant7.py::test_v3_search_schema_disclosure_is_blocked - ...
+FAILED tests/test_variant7.py::test_v5_update_reviews_operator_injection_is_rejected
+FAILED tests/test_variant7.py::test_v6_show_reviews_nosql_dos_is_blocked - As...
+========================= 5 failed, 3 passed in 0.92s =========================

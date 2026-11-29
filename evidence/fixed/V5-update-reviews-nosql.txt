@@ -1,0 +1,15 @@
+# 2026-11-26T09:30:13.748117+00:00  target=http://127.0.0.1:4280
+# operator {$ne:-1} as review id
+> PATCH http://127.0.0.1:4280/rest/products/reviews
+> User-Agent: python-requests/2.34.2
+> Accept-Encoding: gzip, deflate
+> Accept: */*
+> Connection: keep-alive
+> Content-Length: 50
+> Content-Type: application/json
+>
+{"id": {"$ne": -1}, "message": "RGR-NOSQL-MARKER"}
+
+< HTTP 400  (0.025s)
+<
+{"error":"Invalid review identifier or message"}

