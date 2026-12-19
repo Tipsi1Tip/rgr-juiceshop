@@ -1,0 +1,16 @@
+﻿rule,location,verdict,rationale
+express-sequelize-injection,data/static/codefixes/dbSchemaChallenge_1.ts,FP,"Статичний фрагмент для Code Challenge, не виконується"
+express-sequelize-injection,data/static/codefixes/dbSchemaChallenge_3.ts,FP,те саме
+express-sequelize-injection,data/static/codefixes/unionSqlInjectionChallenge_1.ts,FP,те саме
+express-sequelize-injection,data/static/codefixes/unionSqlInjectionChallenge_3.ts,FP,те саме
+hardcoded-jwt-secret,lib/insecurity.ts:54,TP (поза scope),"Підпис JWT захардкодженим приватним ключем, CWE-798"
+express-res-sendfile,routes/fileServer.ts:32,TP (поза scope),Path traversal / null byte за задумом застосунку
+express-res-sendfile,routes/keyServer.ts:14,"TP, низький (поза scope)","Є перевірка '/', каталог ключів віддається за задумом"
+express-res-sendfile,routes/logfileServer.ts:14,"TP, низький (поза scope)","Є перевірка '/', каталог логів віддається за задумом"
+express-res-sendfile,routes/quarantineServer.ts:14,"TP, низький (поза scope)",Є перевірка '/'
+express-sequelize-injection,routes/login.ts:34,TP (у scope),V1
+unknown-value-in-redirect,routes/redirect.ts:18,TP (поза scope),"isRedirectAllowed використовує includes замість точного збігу, CWE-601"
+express-open-redirect,routes/redirect.ts:18,TP (поза scope),дублює попередню
+express-sequelize-injection,routes/search.ts:23,TP (у scope),"V2, V3"
+code-string-concat,routes/userProfile.ts:65,"TP (у scope, НЕ виправлено)","eval(code) від username, CWE-95; виконується лише при увімкненому usernameXssChallenge"
+unknown-value-with-script-tag,routes/videoHandler.ts:71,TP (поза scope),Вміст файлу субтитрів вставляється в <script>; потрібен запис у файл

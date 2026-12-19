@@ -61,15 +61,42 @@ def test_v5_update_reviews_operator_injection_is_rejected(token):
 
 
 # ---------------------------------------------------------------------------
-# V6 — NoSQL injection / DoS: $where sleep() via GET /rest/products/:id/reviews
+# V6 — NoSQL injection: non-numeric id must be rejected (input validation).
+# NOTE: in the default Docker config the NoSQL-DoS challenge is disabled, so the
+# vulnerable build does NOT execute sleep(); this test fails there only on the
+# status code (200 vs 400), not on timing. It checks validation, not DoS.
 # ---------------------------------------------------------------------------
-def test_v6_show_reviews_nosql_dos_is_blocked():
+def test_v6_show_reviews_nonnumeric_id_is_rejected():
     t0 = time.time()
     r = requests.get(f"{BASE}/rest/products/sleep(2000)/reviews", timeout=30)
     elapsed = time.time() - t0
     record("V6-show-reviews-dos", r, f"$where sleep payload, elapsed={elapsed:.3f}s")
     assert r.status_code == 400, "non-numeric product id was accepted into the query"
     assert elapsed < 1.0, f"request blocked for {elapsed:.2f}s (NoSQL DoS)"
+
+
+# ---------------------------------------------------------------------------
+# V4 — GET /rest/track-order/:id ($where). Not exploitable in the default config
+# (input is stripped to [\w-]), so this is a guard test: it passes on both copies
+# and protects the fix against regressions if the sanitiser is ever relaxed.
+# ---------------------------------------------------------------------------
+def test_v4_track_order_returns_single_order_for_injection_id():
+    r = requests.get(f"{BASE}/rest/track-order/a%27%7C%7C%27a%27%3D%3D%27a", timeout=30)
+    record("V4-track-order-nosql", r, "$where payload in order id")
+    assert r.status_code in (200, 400)
+    if r.status_code == 200:
+        assert len(r.json().get("data", [])) <= 1, "injection enumerated several orders"
+
+
+# ---------------------------------------------------------------------------
+# Like-review selector — POST /rest/products/reviews (likeProductReviews.ts)
+# ---------------------------------------------------------------------------
+def test_like_review_operator_injection_is_rejected(token):
+    r = requests.post(f"{BASE}/rest/products/reviews",
+                      headers={"Authorization": f"Bearer {token}"},
+                      json={"id": {"$ne": -1}}, timeout=30)
+    record("V5b-like-review-nosql", r, "operator {$ne:-1} as like target id")
+    assert r.status_code == 400, "NoSQL operator accepted as review selector"
 
 
 # ===========================================================================
