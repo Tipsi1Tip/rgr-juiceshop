@@ -51,11 +51,11 @@ bash scripts/run-all.sh
 | ID | Вразливість | Файл | CWE | CVSS |
 |----|-------------|------|-----|------|
 | V1 | SQLi — обхід автентифікації | `routes/login.ts` | CWE-89 | 9.8 |
-| V2 | SQLi — UNION, викрадення облікових даних | `routes/search.ts` | CWE-89 | 9.1 |
-| V3 | SQLi — розкриття схеми БД | `routes/search.ts` | CWE-89 | 7.5 |
+| V2 | SQLi — UNION, викрадення облікових даних | `routes/search.ts` | CWE-89 | 7.5 |
+| V3 | SQLi — розкриття схеми БД | `routes/search.ts` | CWE-89 | 5.3 |
 | V4 | NoSQLi — перелік замовлень через `$where` | `routes/trackOrder.ts` | CWE-943 | 7.5 |
-| V5 | NoSQLi — масове підроблення відгуків | `routes/updateProductReviews.ts` | CWE-943 | 8.1 |
-| V6 | NoSQLi/DoS — `$where` + `sleep()` | `routes/showProductReviews.ts` | CWE-943 / CWE-400 | 6.5 |
+| V5 | NoSQLi — масове підроблення відгуків | `routes/updateProductReviews.ts` | CWE-943 | 6.5 |
+| V6 | NoSQLi — `$where` (експлуатація/DoS НЕ підтверджена: у Docker-конфігурації id приводиться до числа) | `routes/showProductReviews.ts` | CWE-943 / CWE-400 | 6.5 |
 
 Ціль використовується **виключно** у власному ізольованому середовищі. Застосування
 засобів аудиту до сторонніх систем без письмового дозволу власника неприпустиме

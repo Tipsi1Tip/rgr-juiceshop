@@ -2,7 +2,7 @@ name: security
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 permissions:
@@ -18,8 +18,7 @@ jobs:
           mkdir -p reports
           SG="docker run --rm -v $PWD:/src -w /src semgrep/semgrep:1.95.0 semgrep scan --metrics=off"
           $SG --config tools/semgrep/variant7.yml --json --output reports/semgrep-variant7.json \
-            target/routes/login.ts target/routes/search.ts target/routes/trackOrder.ts \
-            target/routes/updateProductReviews.ts target/routes/showProductReviews.ts || true
+            target/routes target/lib target/models target/data || true
           $SG --config p/typescript --config p/nodejs --config p/security-audit \
             --json --output reports/semgrep.json target/routes target/lib target/models target/data || true
       - uses: actions/upload-artifact@v4

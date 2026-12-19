@@ -23,8 +23,7 @@ docker run --rm -v "$SRC:/src:ro" "$SEMGREP" semgrep scan \
 echo "[*] SAST (variant-7 custom rules) ..."
 docker run --rm -v "$SRC:/src:ro" -v "$ROOT/tools/semgrep:/rules:ro" "$SEMGREP" semgrep scan \
   --config /rules/variant7.yml --json --metrics=off \
-  /src/routes/login.ts /src/routes/search.ts /src/routes/trackOrder.ts \
-  /src/routes/updateProductReviews.ts /src/routes/showProductReviews.ts \
+  /src/routes /src/lib /src/models /src/data \
   > "$OUT/semgrep-variant7.json" 2>> "$OUT/semgrep.log" || true
 
 echo "[*] SCA (dependencies) + SBOM ..."

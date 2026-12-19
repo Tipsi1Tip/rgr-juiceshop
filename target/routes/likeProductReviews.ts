@@ -10,6 +10,7 @@ import { challenges } from '../data/datacache'
 import * as security from '../lib/insecurity'
 import { type Review } from '../data/types'
 import * as db from '../data/mongodb'
+import { isPlainString } from '../lib/rgrValidation'
 
 const sleep = async (ms: number) => await new Promise(resolve => setTimeout(resolve, ms))
 
@@ -19,6 +20,11 @@ export function likeProductReviews () {
     const user = security.authenticatedUsers.from(req)
     if (!user) {
       return res.status(401).json({ error: 'Unauthorized' })
+    }
+
+    // RGR-FIX (CWE-943): id is used as a document selector; reject objects such as {"$ne": -1}
+    if (!isPlainString(id)) {
+      return res.status(400).json({ error: 'Wrong Params' })
     }
 
     try {

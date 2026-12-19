@@ -15,6 +15,8 @@ rules:
       cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
       owasp: ["A03:2021 - Injection"]
     pattern-regex: 'sequelize\.query\(`'
+    paths:
+      exclude: ["*/data/static/codefixes/*"]
 
   # NoSQL injection: a $where clause (server-side JavaScript) in a document query.
   # Vulnerable trackOrder.ts / showProductReviews.ts build $where from request input.
@@ -31,6 +33,8 @@ rules:
       cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
       owasp: ["A03:2021 - Injection"]
     pattern-regex: '\$where:'
+    paths:
+      exclude: ["*/data/static/codefixes/*", "rgrValidation.ts"]
 
   # NoSQL injection: a document selector taken directly from the request body.
   # Vulnerable updateProductReviews.ts uses .update({_id: req.body.id}, ...); the
@@ -46,3 +50,38 @@ rules:
       cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
       owasp: ["A03:2021 - Injection"]
     pattern-regex: '_id:\s*req\.body\.'
+    paths:
+      exclude: ["*/data/static/codefixes/*"]
+
+  # NoSQL operator injection (taint): request data reaches a document selector
+  # without passing isPlainString(). Catches likeProductReviews.ts and any other
+  # handler that uses `{ _id: id }` / `{ _id: req.body.id }`, not only one file.
+  - id: v7-nosql-selector-taint
+    languages: [typescript, javascript]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Request-controlled value is used as a document selector without a type
+      check; a JSON object such as {"$ne": -1} injects a query operator.
+      Validate with isPlainString() first.
+    metadata:
+      cwe: ["CWE-943: Improper Neutralization of Special Elements in Data Query Logic"]
+      owasp: ["A03:2021 - Injection"]
+    pattern-sources:
+      - pattern: req.body.$X
+      - pattern: req.query.$X
+    pattern-sanitizers:
+      - by-side-effect: true
+        pattern: isPlainString($X)
+    pattern-sinks:
+      - patterns:
+          - pattern: '$DB.$M({ _id: $SINK }, ...)'
+          - pattern-not-inside: |
+              if (<... !isPlainString(...) ...>) {
+                ...
+              }
+              ...
+          - focus-metavariable: $SINK
+    paths:
+      exclude:
+        - "*/data/static/codefixes/*"
